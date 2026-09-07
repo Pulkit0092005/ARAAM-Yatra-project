@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Data to Aaram Yatra</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #1a5276;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #1a5276;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #1a5276;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #154360;
+            transform: translateY(-2px);
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏛️ Aaram Yatra - Add Destinations</h1>
+        
+        <div class="step">
+            <h3>Step 1: Check Backend Connection</h3>
+            <button onclick="checkBackend()" style="background: #17a2b8;">Check Backend</button>
+            <div id="backendStatus"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Login</h3>
+            <input type="email" id="email" placeholder="Email" value="pratyush@gmail.com">
+            <input type="password" id="password" placeholder="Password" value="123456">
+            <button onclick="login()">Login</button>
+            <div id="loginStatus"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Add Destinations</h3>
+            <button onclick="addDestinations()" style="background: #d35400; font-weight: bold;">🚀 ADD 10 DESTINATIONS NOW</button>
+            <div id="addStatus"></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Verify</h3>
+            <button onclick="checkDestinations()" style="background: #28a745;">Check Database</button>
+            <div id="checkStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        let token = '';
+
+        async function checkBackend() {
+            try {
+                const res = await fetch('http://localhost:5000/');
+                const text = await res.text();
+                document.getElementById('backendStatus').innerHTML = 
+                    '<div class="success">✅ Backend is running! Response: ' + text + '</div>';
+            } catch (err) {
+                document.getElementById('backendStatus').innerHTML = 
+                    '<div class="error">❌ Backend not running! Start backend first: cd backend && node server.js</div>';
+            }
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const res = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (data.token) {
+                    token = data.token;
+                    document.getElementById('loginStatus').innerHTML = 
+                        '<div class="success">✅ Login successful! Token ready</div>';
+                } else {
+                    document.getElementById('loginStatus').innerHTML = 
+                        '<div class="error">❌ Login failed: ' + (data.message || 'Unknown error') + '</div>';
+                }
+            } catch (err) {
+                document.getElementById('loginStatus').innerHTML = 
+                    '<div class="error">❌ Error: ' + err.message + '</div>';
+            }
+        }
+
+        async function checkDestinations() {
+            try {
+                const res = await fetch('http://localhost:5000/api/destinations');
+                const data = await res.json();
+                document.getElementById('checkStatus').innerHTML = 
+                    '<div class="success">✅ Database has ' + data.length + ' destinations</div>';
+            } catch (err) {
+                document.getElementById('checkStatus').innerHTML = 
+                    '<div class="error">❌ Error: ' + err.message + '</div>';
+            }
+        }
+
+        async function addDestinations() {
+            if (!token) {
+                document.getElementById('addStatus').innerHTML = 
+                    '<div class="error">❌ Please login first!</div>';
+                return;
+            }
+
+            const destinations = [
+                {
+                    name: "Taj Mahal",
+                    city: "Agra",
+                    state: "Uttar Pradesh",
+                    category: "heritage",
+                    description: "One of the Seven Wonders of the World, built by Emperor Shah Jahan. Fully wheelchair accessible with ramps.",
+                    image: "https://images.unsplash.com/photo-1564507592333-c60657451dd0?w=500",
+                    price: 2500,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Urdu"]
+                },
+                {
+                    name: "Kashi Vishwanath Temple",
+                    city: "Varanasi",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "One of the most famous Hindu temples dedicated to Lord Shiva. Special VIP darshan for senior citizens.",
+                    image: "https://images.unsplash.com/photo-1561359313-0639aad49ca6?w=500",
+                    price: 1800,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Sanskrit"]
+                },
+                {
+                    name: "Ram Mandir",
+                    city: "Ayodhya",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "Grand temple dedicated to Lord Ram. E-rickshaw facility available for senior citizens.",
+                    image: "https://images.unsplash.com/photo-1621360841013-c7683c659ec6?w=500",
+                    price: 2000,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English"]
+                },
+                {
+                    name: "Fatehpur Sikri",
+                    city: "Agra",
+                    state: "Uttar Pradesh",
+                    category: "heritage",
+                    description: "Historic city built by Akbar. Guided tours available with battery rickshaws for seniors.",
+                    image: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?w=500",
+                    price: 1500,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Arabic"]
+                },
+                {
+                    name: "Sarnath",
+                    city: "Varanasi",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "Where Buddha gave his first sermon. Peaceful environment with flat walking paths and wheelchair access.",
+                    image: "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?w=500",
+                    price: 1400,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Pali"]
+                },
+                {
+                    name: "Triveni Sangam",
+                    city: "Prayagraj",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "Sacred confluence of Ganga, Yamuna, and Saraswati. Boat assistance with senior-friendly boarding.",
+                    image: "https://images.unsplash.com/photo-1545127398-14699f92334b?w=500",
+                    price: 1000,
+                    days: 1,
+                    wheelchairFriendly: false,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English"]
+                },
+                {
+                    name: "Bara Imambara",
+                    city: "Lucknow",
+                    state: "Uttar Pradesh",
+                    category: "heritage",
+                    description: "18th-century architectural wonder with maze. Senior citizen friendly paths and rest areas.",
+                    image: "https://images.unsplash.com/photo-1588102558064-50854433767e?w=500",
+                    price: 1100,
+                    days: 1,
+                    wheelchairFriendly: false,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Urdu"]
+                },
+                {
+                    name: "Prem Mandir",
+                    city: "Vrindavan",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "Beautiful white marble temple. Wheelchair accessible with elevator.",
+                    image: "https://images.unsplash.com/photo-1616084391621-e7899f0e1399?w=500",
+                    price: 1400,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English"]
+                },
+                {
+                    name: "Jhansi Fort",
+                    city: "Jhansi",
+                    state: "Uttar Pradesh",
+                    category: "heritage",
+                    description: "Historic fort of Rani Lakshmibai. Heritage walk with guide support and rest points.",
+                    image: "https://images.unsplash.com/photo-1626078297492-b7cd552745d5?w=500",
+                    price: 1300,
+                    days: 1,
+                    wheelchairFriendly: false,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Bundeli"]
+                },
+                {
+                    name: "Mahaparinirvana Temple",
+                    city: "Kushinagar",
+                    state: "Uttar Pradesh",
+                    category: "religious",
+                    description: "Where Buddha attained salvation. Peaceful atmosphere, wheelchair accessible pathways.",
+                    image: "https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=500",
+                    price: 1600,
+                    days: 1,
+                    wheelchairFriendly: true,
+                    medicalSupport: true,
+                    languages: ["Hindi", "English", "Pali", "Chinese"]
+                }
+            ];
+
+            document.getElementById('addStatus').innerHTML = 
+                '<div class="info">⏳ Adding ' + destinations.length + ' destinations...</div>';
+
+            try {
+                const res = await fetch('http://localhost:5000/api/admin/add-destinations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token
+                    },
+                    body: JSON.stringify(destinations)
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    document.getElementById('addStatus').innerHTML = 
+                        '<div class="success">✅ SUCCESS! ' + data.message + '</div>';
+                } else {
+                    document.getElementById('addStatus').innerHTML = 
+                        '<div class="error">❌ Error: ' + (data.error || data.message || 'Unknown error') + '</div>';
+                }
+            } catch (err) {
+                document.getElementById('addStatus').innerHTML = 
+                    '<div class="error">❌ Error: ' + err.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html>
